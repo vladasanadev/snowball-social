@@ -1,62 +1,64 @@
-# Snowball Social
+# Snowball Social — Winter Arena
 
-A two-player browser snowball game, designed to run beside a Zoom or Google Meet call. Built with vanilla JavaScript, a procedural Canvas papercraft scene, MediaPipe hand landmarks, PeerJS/WebRTC and Web Audio. No build step, login or microphone required.
+A two-player browser snowball game for a Zoom or Google Meet break. Share a room link, play a fast duel, and keep voice in your call.
 
 ## Play
 
-1. Keep your video call open for voice.
-2. Enter a nickname and start a snowball fight.
-3. Copy the generated room link into the call chat. Your friend opens it and joins. Keep the host game tab open.
-4. Enable hand tracking if desired. Hold an open palm for about 0.7 seconds. Aim the snowball at your friend, then flick or close your fingers. Moving sideways dodges.
-5. Without a camera, hold the mouse or a finger to charge and release to throw. A/D or the buttons dodge. Space charges/releases at the current aim.
-6. First to 7 hits wins, or highest score after 60 seconds. Both players opt into a rematch.
+1. Enter your callsign and choose **Play with Friend**. Send the room link in your call chat. Both players keep their game tabs open.
+2. Aim, hold and release the mouse (or touch). Space throws; A/D or arrow keys dodge.
+3. Optionally enable the camera. An open palm packs a snowball in 280 ms; flick or close your fingers to throw. Moving your palm aims and dodges.
+4. Press **Q** or **Whiteout** to arm the gigantic snowball, then throw. A wide blast awards two points and recharges in 10 seconds.
+5. First to 7 points wins, or highest score after 60 seconds. Both players accept a rematch.
 
-Practice with Pip works without another player. Mouse/touch mode remains available if camera permission, model loading or camera sharing with your call is unavailable.
+**Training vs Pip** is a fast moving practice opponent. Camera controls are optional. To see one another, both players enable their cameras and select **Share Video**. Your own preview and your friend's video sit in separate, level panels. No microphone access is requested.
 
-## Why this execution
+## Implementation
 
-The game runs alongside the call. It does not try to inject effects into Zoom or Meet: doing that would require platform-specific integrations or a virtual camera and would make the first play much harder. A room link keeps the experience browser-only.
+- Original 3D paper winter arena: Three.js, the requested papercraft skill's unchanged rendering harness, procedural snow trees, folded gifts, cabins, lamps and layered snow characters.
+- Compact game interface, responsive HUD, paired camera tiles and synthesized sound effects.
+- Normal snowballs fly in 300 ms (previously 650 ms). Throw cooldown is 330 ms (previously 850 ms). Whiteout flies in 480 ms with a larger hit area, shards, shockwave, short camera shake and low impact audio. Reduced-motion preferences reduce the motion and flash.
+- Hand landmarks are processed on each available video frame using a 60 fps camera preference, with GPU inference and a CPU fallback. Actual throughput depends on the camera, browser and device.
+- Own movement is immediate, guest movement sends up to every 20 ms, and host state sends every 33 ms. Guest throw visuals are predicted immediately and deduplicated on acknowledgment. The host validates cooldowns, the Whiteout recharge, hits, scores and round timing.
+- PeerJS/WebRTC data and opt-in video. Camera inference runs on the device. Video goes to the connected player only after **Share Video**. Audio stays in Zoom/Meet.
+- The game is a standalone browser companion to a call; it does not inject effects into Zoom or Meet.
 
-The host is authoritative for round timing, cooldowns, flight resolution and scoring. Each throw has 650 ms of flight time, so movement before impact can dodge it. WebRTC data channels exchange room state and actions; no central gameplay database is needed. PeerJS Cloud handles signaling. This is appropriate for a small, casual two-player game.
+## Run
 
-Camera frames are processed on the device. No camera frame is sent to the game server. The separate **Share my video with friend** button opts into a peer video stream. Microphone access is never requested, avoiding echo with the call. Sharing can be stopped independently of local tracking.
+    npm run dev
+    # http://localhost:4173
+    npm test
 
-## Run and test
+Python 3 serves dist/; Node runs the tests. No build step. Deploy dist/ to an HTTPS static host. The .openai/hosting.json identity belongs to this specific Sites project.
 
-```sh
-npm run dev
-# http://localhost:4173
-npm test
-```
+## Code
 
-`npm run dev` uses Python 3. Tests use Node's built-in test runner. Deploy `dist/` on any HTTPS static host. The `.openai/hosting.json` manifest belongs to this specific Sites deployment; use your own project identity for another Site.
-
-## Files
-
-- `dist/core.js`: deterministic scoring, collision, round and gesture state logic.
-- `dist/main.js`: screens, controls, practice bot, host/guest orchestration.
-- `dist/network.js`: PeerJS rooms and explicit video sharing.
-- `dist/tracking.js`: lazy-loaded MediaPipe camera inference.
-- `dist/arena.js`: original procedural paper park and game animation.
-- `dist/audio.js`: paper foley, synthesized crunch/whoosh/splat and score chimes.
-- `test/core.test.js`: scoring, dodging, countdown, timeout, cooldown and gesture tests.
+- dist/core.js: scoring, collision, cooldowns, Whiteout and palm gesture gate.
+- dist/main.js: UI, input, bot and authoritative multiplayer orchestration.
+- dist/world3d.js: original procedural 3D world and characters.
+- dist/arena.js: fast aiming, snowballs, particles and impact effects.
+- dist/tracking.js: lazy MediaPipe loading and camera inference.
+- dist/network.js: rooms and independent video streams.
+- dist/audio.js: synthesized effects and papercraft foley.
+- test/core.test.js: 15 behavior tests.
 
 ## Verification and practical limits
 
-- Two local browser clients connected using a real PeerJS/WebRTC room. Throws scored in both directions; scores agreed, opponent movement synchronized, and a guest disconnect returned the host to a reusable room. The hosted invite flow was checked. A final-score timing bug was found and fixed; the full seven-hit result and two-player rematch were retested locally.
-- Unit tests cover hits, misses through movement, cooldowns, first-to-seven, time expiration, late impacts, palm recognition, charge/throw/lost-hand transitions and safe names.
-- Physical webcam gestures and video across two separate devices have not been manually verified. A good first hardware test is two laptops in current Chrome, then different networks.
-- Desktop Chrome/Edge are the primary target. A 390px phone layout was visually checked using an embedded viewport. Physical mobile-camera behavior is not yet verified.
-- PeerJS Cloud is a shared signaling service, and the default STUN configuration cannot traverse every restrictive network. For a production launch, use a monitored signaling service plus authenticated, short-lived TURN credentials. Never place a long-lived TURN secret in browser JavaScript.
-- The host must keep the game open. Browser sleep or a heavily throttled background tab can delay state updates. The host clock determines the result.
-- Anyone with a room link can claim its second slot. This is a casual game, not a competitive anti-cheat system.
-- Initial hand tracking downloads the pinned MediaPipe 0.10.18 runtime/WASM and Google hand-landmarker model. Google Fonts is used with local font fallbacks.
+- Fifteen tests pass, covering countdown, hit/dodge resolution, one-time scoring, cooldown, end-of-round behavior, late impacts, hand recognition, lost tracking, fast gestures, Whiteout radius, two-point hits and recharge.
+- Two browser clients were connected through a real WebRTC room. Normal and Whiteout throws scored correctly, both final scores agreed (7–2 / 2–7), and both players successfully rematched.
+- Both video directions were tested simultaneously with generated canvas streams. Stopping one stream preserved the other; re-sharing restored it. No personal webcam footage was used for this test.
+- Desktop and 390px mobile layouts were visually inspected. Oversized snowball, shockwave and rendering were checked locally.
+- Physical hand tracking and cross-device webcam behavior have not been manually verified. Test on two laptops in current Chrome/Edge before a wider release.
+- PeerJS Cloud is shared signaling. Default STUN cannot connect every restrictive network. A larger production launch should use monitored signaling and authenticated, short-lived TURN credentials. Do not ship long-lived TURN secrets in JavaScript.
+- The host must keep the game tab active. Sleep, background throttling or network interruption can delay updates. Anyone with a room link can claim the second slot; this remains a casual game, without competitive anti-cheat.
+- MediaPipe 0.10.18, its WASM runtime and Google's hand-landmarker model load on first camera use. Google Fonts has system fallbacks. Three.js and PeerJS are vendored.
 
-## Sources and acknowledgments
+## Credits
 
-- Interaction reference: [Frosty](https://frosty-snow.vercel.app/). This implementation is original; no reference code or art is shipped.
-- [xikhar/papercraft](https://github.com/xikhar/papercraft): the requested skill, paper texture and foley plumbing, MIT. Original park art is drawn in code. License in `PAPERCRAFT-LICENSE` and `dist/lib/LICENSE`.
-- [PeerJS](https://peerjs.com/client/faq): peer connections, signaling and TURN limitations. Vendored version 1.5.5; license in `dist/vendor/PEERJS-LICENSE`.
-- [Google MediaPipe](https://github.com/google-ai-edge/mediapipe/tree/master/mediapipe/tasks/web/vision): on-device hand landmarks, Apache 2.0.
+- Interaction reference: [Frosty](https://frosty-snow.vercel.app/).
+- Visual direction: [Dear Santa Gift World](https://dear-santa-gift-world.vercel.app/).
+- [xikhar/papercraft](https://github.com/xikhar/papercraft), MIT: requested skill, unchanged 3D harness, paper-material and sound plumbing. All arena artwork is original code; no reference website art or code is copied. Licenses in PAPERCRAFT-LICENSE and dist/lib/LICENSE.
+- [Three.js](https://threejs.org/), MIT, version 0.187.0. License in dist/vendor/THREE-LICENSE.
+- [PeerJS](https://peerjs.com/), MIT, version 1.5.5. License in dist/vendor/PEERJS-LICENSE.
+- [Google MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js), Apache 2.0.
 
 No paid services or credentials were added.

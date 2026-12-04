@@ -1,18 +1,22 @@
 export const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
-export const ROUND_MS=60000, FLIGHT_MS=650, COOLDOWN_MS=850, WIN_SCORE=7;
-export function createMatch(names,now=Date.now()) {return {round:Math.random().toString(36).slice(2),phase:'countdown',start:now+3000,end:now+3000+ROUND_MS,players:names.map(name=>({name,x:.5,score:0,lastShot:0})),shots:[],winner:null};}
-export function queueShot(m,player,x,y,now=Date.now()) {
+export const ROUND_MS=60000, FLIGHT_MS=300, COOLDOWN_MS=330, WIN_SCORE=7;
+export const CHARGE_MS=280, SUPER_RECHARGE_MS=10000, SUPER_FLIGHT_MS=480;
+export function createMatch(names,now=Date.now()) {return {round:Math.random().toString(36).slice(2),phase:'countdown',start:now+3000,end:now+3000+ROUND_MS,players:names.map(name=>({name,x:.5,score:0,lastShot:0,superAt:now-10000})),shots:[],winner:null};}
+export function queueShot(m,player,x,y,now=Date.now(),superShot=false) {
  if(m.phase!=='playing'||![0,1].includes(player)||!Number.isFinite(x)||!Number.isFinite(y)||now-m.players[player].lastShot<COOLDOWN_MS)return null;
+ if(superShot&&now-m.players[player].superAt<SUPER_RECHARGE_MS)return null;
+ if(superShot)m.players[player].superAt=now;
  m.players[player].lastShot=now;
- const shot={id:m.round+'-'+player+'-'+now,player,x:clamp(x),y:clamp(y),at:now,impact:now+FLIGHT_MS};m.shots.push(shot);return shot;
+ const shot={id:m.round+'-'+player+'-'+now,player,x:clamp(x),y:clamp(y),at:now,super:!!superShot,impact:now+(superShot?SUPER_FLIGHT_MS:FLIGHT_MS)};m.shots.push(shot);return shot;
 }
 export function tickMatch(m,now=Date.now()) {
  const impacts=[];if(m.phase==='countdown'&&now>=m.start)m.phase='playing';
  if(m.phase!=='playing')return impacts;
  for(const shot of m.shots.filter(s=>s.impact<=now&&s.impact<=m.end)) {
   const enemy=m.players[1-shot.player], tx=.18+.64*enemy.x;
-  const hit=((shot.x-tx)/.085)**2+((shot.y-.48)/.14)**2<=1;
-  if(hit)m.players[shot.player].score++;
+  const radius=shot.super?2.6:1;
+  const hit=((shot.x-tx)/(.085*radius))**2+((shot.y-.48)/(.14*radius))**2<=1;
+  if(hit)m.players[shot.player].score+=shot.super?2:1;
   impacts.push({...shot,hit});
  }
  m.shots=m.shots.filter(s=>s.impact>now);
@@ -36,9 +40,9 @@ export class GestureGate {
   const push=prev&&p.scale>prev.scale*1.16;
   this.prev={...p,now};
   if(now<this.cooldown)return {charge:0,x:p.x,y:p.y};
-  if(p.open){if(this.since===null)this.since=now;this.charge=clamp((now-this.since)/700);}
-  if(this.charge>=.7&&(speed>1.55||push||!p.open)) {
-   this.cooldown=now+950;this.reset();return {throw:true,x:p.x,y:p.y,charge:0};
+  if(p.open){if(this.since===null)this.since=now;this.charge=clamp((now-this.since)/CHARGE_MS);}
+  if(this.charge>=.7&&(speed>1.35||push||!p.open)) {
+   this.cooldown=now+COOLDOWN_MS;this.reset();return {throw:true,x:p.x,y:p.y,charge:0};
   }
   if(!p.open){this.since=null;this.charge=0;}
   return {charge:this.charge,x:p.x,y:p.y,ready:this.charge>=.7};
