@@ -84,11 +84,11 @@ function frame(now){const dt=clamp((now-previous)/1000,0,.05);previous=now;
   if(keys.has('a')||keys.has('arrowleft'))ownX=clamp(ownX-dt*.8);if(keys.has('d')||keys.has('arrowright'))ownX=clamp(ownX+dt*.8);
   const wall=Date.now();if(practice||room?.host){match.players[myIndex].x=ownX;
    if(practice){const target=.5+Math.sin(now*.00062)*.3;match.players[1].x+=(target-match.players[1].x)*Math.min(1,dt*2);if(match.phase==='playing'&&wall>botNext){const shot=queueShot(match,1,.18+.64*ownX+(Math.random()-.5)*.32,.48+(Math.random()-.5)*.22,wall);if(shot){arena.shoot(shot,false);sound.play('throw');}botNext=wall+2200+Math.random()*1800;}}
-   const impacts=tickMatch(match,wall);for(const impact of impacts){onImpact(impact);room?.send({type:'impact',impact});}if(now-lastState>100){sendState();lastState=now;}
+   const impacts=tickMatch(match,wall);for(const impact of impacts){onImpact(impact);room?.send({type:'impact',impact});}if(match.phase==='ended'||now-lastState>100){sendState();lastState=now;}
   }else if(room&&now-lastMove>60){room.send({type:'move',x:ownX});lastMove=now;}
   if(mouseDown!==null)arena.charge=clamp((now-mouseDown)/700);
   $('charge-fill').style.width=(arena.charge*100)+'%';if(match.phase==='playing'){text('gesture-hint',arena.charge>=.7?'Packed. Ready. Let it fly.':arena.charge>0?'Packing a little friendly fire…':tracker.active?'Open your palm. Find your snowball.':'Hold to pack. Release to throw.');text('controls-hint',tracker.active?'Flick or close to throw · Move sideways to dodge':'Aim with your mouse · A / D to dodge · Space to throw');}
-  updateHud();const target=arena.target();$('target-label').style.left=target.x+'px';$('target-label').style.top=(target.y-110*Math.min(innerWidth*.0008,innerHeight*.0013))+'px';$('remote-frame').style.left=target.x+'px';$('remote-frame').style.top=target.y+'px';
+  updateHud();const target=arena.target();$('target-label').style.left=target.x+'px';$('target-label').style.top=(target.y-110*arena.playerScale())+'px';$('remote-frame').style.left=target.x+'px';$('remote-frame').style.top=target.y+'px';
  }
  arena.render(now,dt);requestAnimationFrame(frame);
 }

@@ -43,10 +43,10 @@ npm test
 
 ## Verification and practical limits
 
-- Two local browser clients connected using a real PeerJS/WebRTC room. Throws scored in both directions; scores agreed, opponent movement synchronized, and a guest disconnect returned the host to a reusable room.
+- Two local browser clients connected using a real PeerJS/WebRTC room. Throws scored in both directions; scores agreed, opponent movement synchronized, and a guest disconnect returned the host to a reusable room. The hosted invite flow was checked. A final-score timing bug was found and fixed; the full seven-hit result and two-player rematch were retested locally.
 - Unit tests cover hits, misses through movement, cooldowns, first-to-seven, time expiration, late impacts, palm recognition, charge/throw/lost-hand transitions and safe names.
 - Physical webcam gestures and video across two separate devices have not been manually verified. A good first hardware test is two laptops in current Chrome, then different networks.
-- Desktop Chrome/Edge are the primary target. Responsive phone controls are included; physical mobile-camera behavior is not yet verified.
+- Desktop Chrome/Edge are the primary target. A 390px phone layout was visually checked using an embedded viewport. Physical mobile-camera behavior is not yet verified.
 - PeerJS Cloud is a shared signaling service, and the default STUN configuration cannot traverse every restrictive network. For a production launch, use a monitored signaling service plus authenticated, short-lived TURN credentials. Never place a long-lived TURN secret in browser JavaScript.
 - The host must keep the game open. Browser sleep or a heavily throttled background tab can delay state updates. The host clock determines the result.
 - Anyone with a room link can claim its second slot. This is a casual game, not a competitive anti-cheat system.
