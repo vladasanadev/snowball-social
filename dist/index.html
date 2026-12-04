@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#dae9e3"><title>Snowball Social · A little friendly fire</title><meta name="description" content="A tiny winter escape for you and a friend. Open your palm, make a snowball, and play together on your next video call."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232c5754'/%3E%3Ctext x='10' y='48' font-size='48' fill='%23f2f0e5'%3E❄%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="world" aria-label="A snowy paper park with snowball players"></canvas>
+<header><a class="brand" href="./" aria-label="Snowball Social home"><span class="brand-mark">✳</span><span>snowball<span class="brand-small">SOCIAL CLUB</span></span></a><div class="top-actions"><span class="edition">A LITTLE FRIENDLY FIRE</span><button id="sound" class="icon-button" aria-label="Mute sound effects" title="Sound effects on">♪</button><button id="help" class="icon-button" aria-label="How to play" title="How to play">?</button></div></header>
+<main>
+<section id="home" class="intro">
+ <div class="eyebrow"><span class="short-rule"></span> YOUR NEXT FIVE-MINUTE BREAK</div>
+ <h1>Cold hands.<br><em>Warm company.</em></h1>
+ <p class="lead">A snowball fight, wherever you are.<br>Grab a friend. Open your palm. Let it fly.</p>
+ <div class="start-paper">
+  <label for="name">WHAT SHOULD WE CALL YOU?</label><input id="name" maxlength="18" autocomplete="nickname" placeholder="Your snow-day nickname" value="">
+  <button id="create" class="primary">Start a snowball fight <span class="button-flake">✳</span></button>
+  <button id="practice" class="text-button">Just warming up? Play with Pip</button>
+ </div>
+ <p class="call-note"><span class="mini-camera" aria-hidden="true">▰</span> Made for friends on Zoom & Google Meet.<br><span>Keep your call open. Share the game link.</span></p>
+ <button id="join-toggle" class="subtle">Have a room code? Join a friend</button>
+ <form id="join-form" hidden><label class="sr-only" for="room-code">Room code or invite link</label><input id="room-code" placeholder="Paste a room code or invite link"><button class="secondary" type="submit">Join</button></form>
+</section>
+<div id="home-stamp" class="home-stamp"><span>ZERO TRAVEL REQUIRED</span><strong>100%<br><i>snow day.</i></strong><span>JUST ADD A FRIEND</span></div>
+<div id="scene-caption" class="scene-caption">A very serious sport.<br><em>For very unserious people.</em></div>
+<section id="lobby" class="paper-sheet" hidden>
+ <span class="eyebrow">THE SNOW PARK IS OPEN</span><h2 id="lobby-title">Save a spot<br><em>for your friend.</em></h2><p id="lobby-message">Send this link in your call chat.<br>Keep this tab open while they join.</p>
+ <label for="invite">YOUR PRIVATE ROOM LINK</label><div class="invite-row"><input id="invite" readonly><button id="copy" class="primary">Copy</button></div><p class="status-line" id="room-status" role="status">Making fresh snow…</p>
+ <div class="lobby-actions"><button id="lobby-camera" class="secondary">Try hand tracking</button><button id="cancel-room" class="text-button">Back to the lodge</button></div>
+</section>
+<div id="hud" hidden><div class="score-paper"><div><span id="you-name">YOU</span><strong id="your-score">0</strong></div><div class="clock"><span id="timer">1:00</span><small>FIRST TO 7</small></div><div><span id="them-name">PIP</span><strong id="their-score">0</strong></div></div><button id="leave" class="leave-button">Leave park</button><div id="match-label">PRACTICE WITH PIP</div></div>
+<div id="target-label" class="target-label" hidden>Pip <span>SNOW PAL</span></div>
+<div id="remote-frame" class="remote-frame" hidden><video id="remote-video" autoplay playsinline muted></video><span id="remote-name">Your friend</span></div>
+<div id="countdown" class="countdown" hidden aria-live="polite"></div>
+<section id="result" class="paper-sheet result" hidden><span class="eyebrow">THAT WAS SNOW MUCH FUN</span><h2 id="result-title">Nicely<br><em>thrown.</em></h2><p id="result-score"></p><button id="rematch" class="primary">One more snowball fight</button><p id="rematch-status" class="status-line"></p><button id="result-home" class="text-button">Back to the lodge</button></section>
+<div id="camera-box" class="camera-box" hidden><video id="local-video" autoplay playsinline muted></video><canvas id="hand-overlay"></canvas><span id="tracking-status">Show an open palm</span></div>
+<section id="game-controls" class="game-controls" hidden><div class="control-left"><button id="camera" class="secondary">Enable hand tracking</button><button id="share-video" class="subtle" hidden>Share my video with friend</button></div><div class="charge-info"><span id="gesture-hint">Hold to pack. Release to throw.</span><div class="charge-track"><span id="charge-fill"></span></div><small id="controls-hint">Aim with your mouse · A / D to dodge · Space to throw</small></div><div class="dodge-controls"><button id="dodge-left" class="key-button" aria-label="Dodge left">A</button><span>DODGE</span><button id="dodge-right" class="key-button" aria-label="Dodge right">D</button></div></section>
+<div id="home-how" class="home-how"><div><span class="step-icon">✋</span><p><strong>Open your palm</strong><span>Make a little snow magic</span></p></div><div><span class="step-icon ball-icon">●</span><p><strong>Flick to throw</strong><span>Aim for your favorite person</span></p></div><div><span class="step-icon">✧</span><p><strong>Duck. Laugh. Repeat.</strong><span>First to seven wins the round</span></p></div></div>
+</main>
+<footer id="footer"><span>FRESH SNOW. GOOD COMPANY.</span><span>No download · No microphone · Mouse friendly</span></footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<dialog id="help-dialog"><button id="close-help" class="close-dialog" aria-label="Close instructions">×</button><span class="eyebrow">THE OFFICIAL UNOFFICIAL RULES</span><h2>A little<br><em>friendly fire.</em></h2><ol><li><strong>Invite one friend.</strong> Start a room and paste the link into your Zoom or Meet chat. Leave that call open for voice.</li><li><strong>Make a snowball.</strong> Enable hand tracking and hold an open palm in view for a moment. A snowball grows right in your hand.</li><li><strong>Let it fly.</strong> Aim the snowball over your friend, then flick your hand or close your fingers. Move sideways to dodge their throw.</li><li><strong>Seven hits takes it.</strong> You have 60 seconds. Most hits wins if time runs out. A tie means shared bragging rights.</li></ol><div class="help-note"><strong>No camera? No problem.</strong> Hold the mouse or your finger to pack, aim, then release. Use A / D or the dodge buttons to move. Space packs and throws at the current aim.</div><p class="privacy">Hand tracking runs on your device. Your camera is shared only if you turn on “Share my video.” We never request your microphone. If your call is using the camera, mouse mode works too.</p><p class="privacy">Rooms use a direct peer connection. If your network blocks it, try another network. Anyone with your room link can join the open second spot.</p></dialog>
+<script src="vendor/peerjs.min.js"></script><script type="module" src="main.js"></script>
+</body></html>
